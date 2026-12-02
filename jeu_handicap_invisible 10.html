@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mythe ou Réalité ? – Handicaps invisibles</title>
+<style>
+:root{--yellow:#FFD200;--cream:#FBF7EE;--ink:#1D1D1B;--grey:#6B675F;--myth:#B5553A;--real:#5E7A3A}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;background:var(--cream);color:var(--ink);min-height:100vh;display:flex;flex-direction:column;align-items:center;overflow-x:hidden}
+h1,h2{font-family:"Didot","Bodoni 72","Playfair Display",Georgia,"Times New Roman",serif;font-weight:400}
+header{width:100%;background:var(--yellow);padding:14px 24px;display:flex;justify-content:space-between;align-items:center}
+.brand{font-family:Georgia,serif;letter-spacing:.25em;font-size:13px;text-transform:uppercase}
+.lang button{background:none;border:1px solid var(--ink);padding:6px 12px;font-size:12px;letter-spacing:.1em;cursor:pointer;color:var(--ink)}
+.lang button.on{background:var(--ink);color:var(--yellow)}
+main{width:100%;max-width:980px;padding:24px 16px 40px;flex:1;display:flex;flex-direction:column;align-items:center}
+.screen{display:none;width:100%;flex-direction:column;align-items:center}
+.screen.on{display:flex}
+.intro h1{font-size:44px;text-align:center;line-height:1.15;margin:28px 0 10px}
+.intro p{max-width:560px;text-align:center;color:var(--grey);line-height:1.6;margin-bottom:8px}
+.line{width:60px;height:2px;background:var(--yellow);margin:18px auto}
+.btn{background:var(--ink);color:#fff;border:none;padding:14px 34px;font-size:14px;letter-spacing:.15em;text-transform:uppercase;cursor:pointer;margin-top:22px}
+.btn:hover{background:#3a3a37}
+.board{display:grid;grid-template-columns:1fr minmax(280px,380px) 1fr;gap:18px;width:100%;align-items:center}
+.zone{height:420px;border:2px dashed #CFC8B8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;transition:.2s;cursor:pointer;background:#fff8}
+.zone .big{font-family:Georgia,serif;font-size:30px}
+.zone small{color:var(--grey);font-size:12px;letter-spacing:.1em;text-transform:uppercase}
+.zone.myth .big{color:var(--myth)}.zone.real .big{color:var(--real)}
+.zone.hover.myth{background:#F6E1D8;border-color:var(--myth)}
+.zone.hover.real{background:#E4EBD7;border-color:var(--real)}
+.card{background:#fff;height:420px;box-shadow:0 8px 24px rgba(0,0,0,.08);border-top:6px solid var(--yellow);padding:18px 22px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;cursor:grab;user-select:none;touch-action:none;position:relative;z-index:2}
+.card.drag{cursor:grabbing}
+.card.back{transition:transform .3s}
+.card svg{width:100%;max-width:260px;height:auto}
+.card .num{font-size:11px;letter-spacing:.2em;color:var(--grey);text-transform:uppercase}
+.card .stmt{font-family:Georgia,serif;font-size:20px;line-height:1.35;text-align:center}
+.hint{font-size:12px;color:var(--grey);text-align:center;margin-top:14px}
+.progress{width:100%;max-width:380px;height:3px;background:#E8E2D2;margin-bottom:18px}
+.progress div{height:100%;background:var(--ink);transition:.3s}
+.answer{max-width:640px;background:#fff;padding:28px;border-left:6px solid var(--yellow);box-shadow:0 8px 24px rgba(0,0,0,.08)}
+.verdict{font-size:13px;letter-spacing:.2em;text-transform:uppercase;margin-bottom:8px}
+.verdict.ok{color:var(--real)}.verdict.ko{color:var(--myth)}
+.answer h2{font-size:28px;margin-bottom:12px}
+.answer .tag{display:inline-block;padding:4px 12px;font-size:12px;letter-spacing:.15em;text-transform:uppercase;color:#fff;margin-bottom:14px}
+.answer p{line-height:1.6;margin-bottom:14px}
+.src{font-size:13px;color:var(--grey);border-top:1px solid #EEE8DA;padding-top:12px}
+.src a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--yellow);text-underline-offset:3px;text-decoration-thickness:2px;display:block;margin-top:4px}
+.end h1{font-size:40px;margin:24px 0 8px;text-align:center}
+.score{font-family:Georgia,serif;font-size:72px;margin:10px 0}
+.end p{text-align:center;max-width:560px;line-height:1.6;color:var(--grey)}
+.end ul{list-style:none;max-width:560px;margin-top:20px}
+.end li:before{content:'✓';color:var(--yellow);font-weight:700;margin-right:12px}.end li{background:#fff;padding:12px 16px;margin-bottom:8px;border-left:4px solid var(--yellow);line-height:1.5}
+p[data-t=note]:empty{display:none}footer{font-size:11px;color:var(--grey);padding:14px;text-align:center}
+@media(max-width:760px){.board{grid-template-columns:1fr 1fr}.card{grid-column:1/3;grid-row:1;height:auto;min-height:380px}.zone{height:90px}.intro h1{font-size:32px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">L'Occitane · Benelux</div>
+  <div class="lang"><button id="bfr" class="on" onclick="setLang('fr')">FR</button> <button id="ben" onclick="setLang('en')">EN</button> <button id="bnl" onclick="setLang('nl')">NL</button></div>
+</header>
+<main>
+  <section class="screen intro on" id="sIntro">
+    <svg viewBox="0 0 200 120" width="220"><circle cx="100" cy="60" r="48" fill="#FFD200"/><path d="M55 60q45-40 90 0q-45 40-90 0z" fill="none" stroke="#1D1D1B" stroke-width="3"/><circle cx="100" cy="60" r="13" fill="#9C8FC9"/><circle cx="100" cy="60" r="5" fill="#1D1D1B"/><path d="M150 30l8-6M154 44l10-2M50 30l-8-6M46 44l-10-2" stroke="#7E8C52" stroke-width="3" stroke-linecap="round"/></svg>
+    <h1 data-t="title"></h1>
+    <div class="line"></div>
+    <p data-t="sub"></p>
+    <p data-t="how"></p>
+    <p data-t="note" style="font-size:13px;background:#FFF4BF;padding:8px 14px;max-width:560px"></p>
+    <button class="btn" onclick="start()" data-t="go"></button>
+  </section>
+  <section class="screen" id="sGame">
+    <div class="progress"><div id="bar"></div></div>
+    <div class="board">
+      <div class="zone myth" id="zMyth" onclick="choose(false)"><span class="big" data-t="myth"></span><small data-t="left"></small></div>
+      <div class="card" id="card"><span class="num" id="num"></span><div id="ill"></div><div class="stmt" id="stmt"></div></div>
+      <div class="zone real" id="zReal" onclick="choose(true)"><span class="big" data-t="real"></span><small data-t="right"></small></div>
+    </div>
+    <div class="hint" data-t="hint"></div>
+  </section>
+  <section class="screen" id="sAns">
+    <div class="answer">
+      <div class="verdict" id="verdict"></div>
+      <span class="tag" id="tag"></span>
+      <h2 id="aStmt"></h2>
+      <p id="aExp"></p>
+      <div class="src"><span data-t="source"></span><span id="aSrc"></span></div>
+    </div>
+    <button class="btn" onclick="next()" id="nextBtn"></button>
+  </section>
+  <section class="screen end" id="sEnd">
+    <h1 data-t="end"></h1>
+    <div class="score" id="score"></div>
+    <p data-t="endtxt"></p>
+    <ul><li data-t="tip1"></li><li data-t="tip2"></li><li data-t="tip3"></li><li data-t="tip4"></li><li data-t="tip5" style="font-weight:700"></li></ul>
+    <button class="btn" onclick="start()" data-t="again"></button>
+  </section>
+</main>
+<footer data-t="foot"></footer>
+<script>
+const UI={
+fr:{title:"Mythe ou Réalité ?<br>Les handicaps invisibles",sub:"3 décembre · Journée internationale des personnes handicapées",how:"Lisez chaque affirmation. Glissez la carte à gauche si c'est un mythe, à droite si c'est une réalité. Vous pouvez aussi cliquer sur une des deux zones.",go:"Commencer",myth:"Mythe",real:"Réalité",left:"← à gauche",right:"à droite →",hint:"Glissez la carte ou cliquez sur une zone",ok:"Bonne réponse !",ko:"Pas tout à fait…",source:"Source :",next:"Suivant",last:"Voir mon score",end:"Merci d'avoir joué !",endtxt:"5 choses à retenir :",tip1:"Le handicap fait partie de la diversité humaine.",tip2:"Tous les handicaps ne se voient pas.",tip3:"Le handicap peut toucher tout le monde, à tout âge.",tip4:"L'accessibilité, c'est enlever les obstacles pour que chacun puisse participer pleinement.",tip5:"L'inclusion, c'est l'accès, les opportunités et nos gestes au quotidien.",again:"Rejouer",q:"Affirmation",note:"",foot:"Sources : OMS, Union européenne, Eurostat, DG Personnes handicapées (BE), UWV (NL), Guichet.lu (LU), Unia, Solidaris, L'Occitane Group."},
+en:{title:"Myth or Fact?<br>Invisible disabilities",sub:"3 December · International Day of Persons with Disabilities",how:"Read each statement. Drag the card to the left if it is a myth, to the right if it is a fact. You can also click on one of the two areas.",go:"Start",myth:"Myth",real:"Fact",left:"← left",right:"right →",hint:"Drag the card or click an area",ok:"Correct!",ko:"Not quite…",source:"Source:",next:"Next",last:"See my score",end:"Thank you for playing!",endtxt:"5 things to remember:",tip1:"Disability is part of human diversity.",tip2:"Not all disabilities are visible.",tip3:"Disability can affect anyone, at any stage of life.",tip4:"Accessibility means removing barriers to full participation.",tip5:"Inclusion is about access, opportunities and everyday practices.",again:"Play again",q:"Statement",note:"",foot:"Sources: WHO, European Union, Eurostat, DG Persons with Disabilities (BE), UWV (NL), Guichet.lu (LU), Unia, Solidaris, L'Occitane Group."},
+nl:{title:"Fabel of feit?<br>Onzichtbare beperkingen",sub:"3 december · Internationale Dag van Personen met een Handicap",how:"Lees elke uitspraak. Sleep de kaart naar links als het een fabel is, en naar rechts als het een feit is. Je kunt ook op een van de twee vakken klikken.",note:"ℹ️ Deze Nederlandse versie is een vertaling. Is iets niet duidelijk? Kijk dan in de Franse (FR) of Engelse (EN) versie.",go:"Starten",myth:"Fabel",real:"Feit",left:"← links",right:"rechts →",hint:"Sleep de kaart of klik op een vak",ok:"Goed!",ko:"Niet helemaal…",source:"Bron:",next:"Volgende",last:"Bekijk mijn score",end:"Bedankt voor het spelen!",endtxt:"5 dingen om te onthouden:",tip1:"Een beperking hoort bij de diversiteit van mensen.",tip2:"Niet elke beperking is zichtbaar.",tip3:"Iedereen kan een beperking krijgen, op elke leeftijd.",tip4:"Toegankelijkheid betekent drempels weghalen, zodat iedereen volledig kan meedoen.",tip5:"Inclusie gaat over toegang, kansen en wat we elke dag doen.",again:"Opnieuw spelen",q:"Uitspraak",foot:"Bronnen: WHO, Europese Unie, Eurostat, DG Personen met een handicap (BE), UWV (NL), Guichet.lu (LU), Unia, Solidaris, L'Occitane Group."}};
+const P=(x,y,c)=>`<circle cx="${x}" cy="${y}" r="11" fill="${c}"/><rect x="${x-13}" y="${y+15}" width="26" height="30" rx="11" fill="${c}"/>`;
+const IL={
+eye:`<svg viewBox="0 0 200 140"><rect x="20" y="20" width="160" height="100" rx="50" fill="#FFF4BF"/>${P(70,55,'#1D1D1B')}<circle cx="130" cy="55" r="11" fill="none" stroke="#9C8FC9" stroke-width="3" stroke-dasharray="5 4"/><rect x="117" y="70" width="26" height="30" rx="11" fill="none" stroke="#9C8FC9" stroke-width="3" stroke-dasharray="5 4"/></svg>`,
+types:`<svg viewBox="0 0 200 140"><circle cx="50" cy="40" r="28" fill="#FFF4BF"/><path d="M50 56l-16-16a9 9 0 0 1 16-10a9 9 0 0 1 16 10z" fill="#C8714C"/><circle cx="150" cy="40" r="28" fill="#EDE9F7"/><path d="M142 28a12 12 0 0 1 20 9c0 8-9 8-9 16" fill="none" stroke="#1D1D1B" stroke-width="3"/><path d="M168 32q5 10 0 20" stroke="#9C8FC9" stroke-width="3" fill="none"/><circle cx="50" cy="105" r="24" fill="#E7ECDC"/><path d="M36 100l8 14l8-14l8 14" stroke="#7E8C52" stroke-width="3" fill="none"/><circle cx="150" cy="105" r="24" fill="#FFD200"/><text x="136" y="112" font-family="Georgia" font-size="20" fill="#1D1D1B">b d</text></svg>`,
+five:`<svg viewBox="0 0 200 140"><rect x="10" y="100" width="180" height="6" fill="#E8E2D2"/>${[30,65,100,135,170].map((x,i)=>P(x,48,i<4?'#9C8FC9':'#1D1D1B')).join('')}<text x="100" y="130" text-anchor="middle" font-family="Georgia" font-size="16">4 / 5</text></svg>`,
+be:`<svg viewBox="0 0 200 140"><rect x="15" y="15" width="12" height="26" fill="#1D1D1B"/><rect x="27" y="15" width="12" height="26" fill="#FFD200"/><rect x="39" y="15" width="12" height="26" fill="#C8714C"/>${[50,90,130,170].map((x,i)=>P(x,70,i==2?'#FFD200':'#E8E2D2')).join('')}<text x="150" y="35" font-family="Georgia" font-size="20">1/4</text></svg>`,
+file:`<svg viewBox="0 0 200 140"><rect x="30" y="34" width="70" height="90" fill="#E8E2D2"/><rect x="38" y="26" width="70" height="90" fill="#FFF4BF"/><rect x="46" y="18" width="70" height="90" fill="#fff" stroke="#1D1D1B" stroke-width="2"/><path d="M56 38h50M56 50h50M56 62h36M56 74h46" stroke="#9C8FC9" stroke-width="3"/><path d="M135 30h40M135 120h40M140 30q0 30 15 45q-15 15-15 45M170 30q0 30-15 45q15 15 15 45" fill="#FFD200" stroke="#1D1D1B" stroke-width="2"/></svg>`,
+life:`<svg viewBox="0 0 200 140"><path d="M10 120q90-60 180 0" fill="none" stroke="#E8E2D2" stroke-width="6"/><circle cx="30" cy="92" r="8" fill="#FFD200"/>${P(70,50,'#7E8C52')}${P(110,40,'#9C8FC9')}${P(155,50,'#C8714C')}<path d="M172 68v28" stroke="#1D1D1B" stroke-width="3"/></svg>`,
+age:`<svg viewBox="0 0 200 140"><path d="M20 120h170" stroke="#1D1D1B" stroke-width="2"/>${[[6,'16'],[8,'20'],[10,'25'],[13,'35'],[24,'45'],[47,'65+']].map((d,i)=>`<rect x="${28+i*27}" y="${118-d[0]*2}" width="18" height="${d[0]*2}" fill="${i==5?'#FFD200':'#9C8FC9'}"/><text x="${37+i*27}" y="134" font-size="9" text-anchor="middle" font-family="Arial">${d[1]}</text>`).join('')}</svg>`,
+eu:`<svg viewBox="0 0 200 140"><circle cx="100" cy="70" r="58" fill="#2D3E7A"/>${Array.from({length:12},(_,i)=>{const a=i*Math.PI/6;return `<circle cx="${100+40*Math.cos(a)}" cy="${70+40*Math.sin(a)}" r="4" fill="#FFD200"/>`}).join('')}${[82,94,106,118].map((x,i)=>`<circle cx="${x}" cy="62" r="5" fill="${i==3?'#FFD200':'#fff'}"/><rect x="${x-5}" y="69" width="10" height="13" rx="4" fill="${i==3?'#FFD200':'#fff'}"/>`).join('')}</svg>`,
+nl:`<svg viewBox="0 0 200 140"><path d="M20 120h170" stroke="#1D1D1B" stroke-width="2"/>${[26,27,29,27,28,29].map((v,i)=>`<rect x="${30+i*20}" y="${120-v*3}" width="12" height="${v*3}" fill="${i==5?'#FFD200':'#E8E2D2'}"/>`).join('')}<path d="M165 120v-40" stroke="#7E8C52" stroke-width="3"/><path d="M155 62q0 20 10 20q10 0 10-20l-5 6l-5-10l-5 10z" fill="#C8714C"/></svg>`,
+job:`<svg viewBox="0 0 200 140"><rect x="25" y="50" width="80" height="60" rx="6" fill="#FFD200"/><path d="M50 50v-10h30v10" stroke="#1D1D1B" stroke-width="3" fill="none"/><rect x="25" y="72" width="80" height="4" fill="#1D1D1B"/><text x="150" y="80" text-anchor="middle" font-family="Georgia" font-size="34">1/2</text></svg>`,
+sun:`<svg viewBox="0 0 200 140"><path d="M60 8q40 90 80 0" fill="none" stroke="#3F7A4A" stroke-width="12"/>${[[66,22],[78,46],[92,64],[108,64],[122,46],[134,22]].map(([x,y])=>`<g transform="translate(${x},${y})">${Array.from({length:8},(_,i)=>`<ellipse cx="0" cy="-5" rx="2.5" ry="4.5" fill="#FFD200" transform="rotate(${i*45})"/>`).join('')}<circle r="2.6" fill="#7A4A1E"/></g>`).join('')}<rect x="82" y="78" width="36" height="50" rx="5" fill="#fff" stroke="#1D1D1B" stroke-width="2"/><g transform="translate(100,100)">${Array.from({length:10},(_,i)=>`<ellipse cx="0" cy="-9" rx="4" ry="7" fill="#FFD200" transform="rotate(${i*36})"/>`).join('')}<circle r="5" fill="#7A4A1E"/></g><path d="M100 110v12" stroke="#3F7A4A" stroke-width="3"/></svg>`,
+silent:`<svg viewBox="0 0 200 140"><rect x="20" y="40" width="160" height="90" rx="8" fill="#FFF4BF"/>${[50,85,120,155].map((x,i)=>P(x,62,i==2?'#9C8FC9':'#7E8C52')).join('')}<path d="M108 10h28a6 6 0 0 1 6 6v10a6 6 0 0 1-6 6h-16l-8 6v-6h-4a6 6 0 0 1-6-6v-10a6 6 0 0 1 6-6z" fill="#fff" stroke="#1D1D1B" stroke-width="2"/><circle cx="114" cy="21" r="2"/><circle cx="122" cy="21" r="2"/><circle cx="130" cy="21" r="2"/></svg>`,
+equity:`<svg viewBox="0 0 200 140"><path d="M10 40h180" stroke="#1D1D1B" stroke-width="3" stroke-dasharray="6 5"/>${[[45,10,'#E8E2D2'],[100,24,'#FFD200'],[155,38,'#C8714C']].map(([x,h,c])=>`<rect x="${x-18}" y="${132-h}" width="36" height="${h}" fill="${c}"/>${P(x,132-h-46,'#9C8FC9')}`).join('')}</svg>`,
+believe:`<svg viewBox="0 0 200 140"><circle cx="60" cy="60" r="16" fill="#9C8FC9"/><rect x="40" y="80" width="40" height="44" rx="16" fill="#9C8FC9"/><circle cx="140" cy="60" r="16" fill="#7E8C52"/><rect x="120" y="80" width="40" height="44" rx="16" fill="#7E8C52"/><path d="M76 14h50a10 10 0 0 1 10 10v12a10 10 0 0 1-10 10h-30l-12 10v-10h-8a10 10 0 0 1-10-10v-12a10 10 0 0 1 10-10z" fill="#FFD200"/></svg>`};
+const S={unia:{n:"Unia (BE) – via Bruxelles Today, 3/12/2025",u:"https://www.bruxellestoday.be/actualite/un-quart-des-discriminations-touchent-les-personnes-en-situation-de-handicap-alerte-unia.html"},
+sol:{n:"Solidaris (mutualité, BE)",u:"https://mavieenplus.solidaris-wallonie.be/video/handicap-invisible-qui-quoi-comment/"},
+dgp:{n:"DG Personnes handicapées (SPF Sécurité sociale, BE) – procédure",u:"https://handicap.belgium.be/fr/reconnaissance-de-votre-handicap/procedure-reconnaissance"},
+dgd:{n:"DG Personnes handicapées (BE) – délais de traitement",u:"https://handicap.belgium.be/fr/reconnaissance-de-votre-handicap/delais-traitement"},
+who:{n:"OMS / WHO Europe – Disability",u:"https://www.who.int/europe/health-topics/disability"},
+cons:{n:"Conseil de l'UE / Council of the EU – Eurostat",u:"https://www.consilium.europa.eu/en/infographics/disability-eu-facts-figures/"},
+cbs:{n:"CBS (Centraal Bureau voor de Statistiek, NL)",u:"https://www.cbs.nl/nl-nl/nieuws/2026/06/bijna-1-miljoen-mensen-voelen-zich-ernstig-beperkt"},
+ec:{n:"Commission européenne / European Commission",u:"https://commission.europa.eu/strategy-and-policy/policies/justice-and-fundamental-rights/disability_en"},
+wmo:{n:"Rijksoverheid (NL) – Aide de la commune (Wmo)",u:"https://www.rijksoverheid.nl/documenten/vraag-en-antwoord/zorg-en-ondersteuning-thuis/ondersteuning-gemeente-wmo-2015-aanvragen"},
+ciz:{n:"Rijksoverheid (NL) – Soins de longue durée (CIZ / Wlz)",u:"https://www.rijksoverheid.nl/vraag-en-antwoord/verpleeghuizen-en-zorginstellingen/wlz-indicatie-aanvragen"},
+lucard:{n:"Guichet.lu (LU) – Carte d'invalidité (langage facile)",u:"https://guichet.public.lu/fr/leichte-sprache/transport/carte-invalidite.html"},
+uwv:{n:"Government.nl / UWV (NL) – Doelgroepregister",u:"https://www.government.nl/themes/work/working-with-an-occupational-disability/registration-in-the-target-group-register-for-people-with-an-occupational-disability"},
+adem:{n:"Guichet.lu (LU) – Statut de salarié handicapé",u:"https://guichet.public.lu/fr/citoyens/inclusion/travail/salarie-handicape/statut-salarie-handicape/reconnaissance-statut-salarie-handicape.html"},
+hds:{n:"Hidden Disabilities Sunflower (site officiel du programme)",u:"https://hdsunflower.com/fr/"},
+luxair:{n:"lux-Airport (LU) – Sunflower Support",u:"https://www.lux-airport.lu/assistance-and-support/sunflower-support/"},
+cfl:{n:"L'essentiel (LU) – Les CFL adoptent le tournesol, 26/10/2026",u:"https://www.lessentiel.lu/fr/story/luxembourg-un-tournesol-pour-signifier-son-handicap-invisible-dans-le-train-103656637"},
+schiphol:{n:"Schiphol (NL) – Flying with a hidden disability",u:"https://www.schiphol.nl/en/assistance/flying-with-a-hidden-disability/"},
+iris:{n:"Iriscare (BE, Bruxelles) – De zonnebloem",u:"https://www.iriscare.brussels/nl/2025/10/01/de-zonnebloem-een-symbool-voor-onzichtbare-beperkingen/"},
+bru:{n:"MyFibro.be (BE) – Brussels Airport et le tournesol",u:"https://www.myfibro.be/post/le-tournesol"},
+tool:{n:"L'Occitane Group – IDPD Toolbox 2026 · OMS / WHO",u:"https://www.who.int/health-topics/disability"}};
+const Q=[
+{a:true,i:'eye',s:['unia'],fr:["Un handicap invisible, c'est un handicap qu'on ne remarque pas au premier regard.","On imagine souvent un fauteuil roulant ou une canne blanche. Mais beaucoup de handicaps ne se voient pas."],en:["An invisible disability is a disability you don't notice at first sight.","We often think of a wheelchair or a white cane. But many disabilities cannot be seen."],nl:["Een onzichtbare beperking is een beperking die je niet meteen ziet.","We denken vaak aan een rolstoel of een witte stok. Maar veel beperkingen zie je niet."]},
+{a:true,i:'types',s:['sol'],fr:["Une maladie du cœur, des douleurs chroniques, une dyslexie ou des acouphènes peuvent être des handicaps invisibles.","Un handicap invisible peut venir d'une maladie, d'un trouble « dys » ou de douleurs. Il peut aussi venir de problèmes de mémoire, de fatigue ou de vertiges."],en:["Heart disease, chronic pain, dyslexia or tinnitus can be invisible disabilities.","An invisible disability can come from an illness, a learning disorder like dyslexia, or pain. It can also come from memory problems, tiredness or dizziness."],nl:["Een hartziekte, chronische pijn, dyslexie of oorsuizen kunnen onzichtbare beperkingen zijn.","Een onzichtbare beperking kan komen door een ziekte, een leerstoornis zoals dyslexie of pijn. Ook geheugenproblemen, vermoeidheid of duizeligheid kunnen een oorzaak zijn."]},
+{a:false,i:'five',s:['unia'],fr:["Les handicaps invisibles sont rares.","En Belgique, 4 handicaps sur 5 ne se voient pas."],en:["Invisible disabilities are rare.","In Belgium, 4 out of 5 disabilities cannot be seen."],nl:["Onzichtbare beperkingen komen weinig voor.","In België zie je 4 op de 5 beperkingen niet."]},
+{a:true,i:'be',s:['unia'],fr:["En Belgique, environ 1 personne sur 4 peut être considérée comme ayant un handicap.","Ce chiffre vient d'une enquête européenne."],en:["In Belgium, about 1 person in 4 can be considered to have a disability.","This number comes from a European survey."],nl:["In België heeft ongeveer 1 op de 4 mensen een beperking.","Dit cijfer komt uit een Europees onderzoek."]},
+{a:false,i:'file',s:['dgp','dgd','wmo','ciz','uwv','lucard','adem'],fr:["En Belgique, faire reconnaître son handicap, c'est rapide et simple.","🇧🇪 Belgique : il faut remplir un dossier, faire envoyer ses informations médicales par son médecin et souvent passer un ou plusieurs entretiens avec un autre médecin agréé. Ensuite, il faut attendre : à Anvers ou à Bruxelles, 8 dossiers sur 10 sont traités en 10 à 11 mois.\n\n🇳🇱 Pays-Bas : il n'y a pas une seule reconnaissance du handicap. On demande de l'aide selon son besoin, et chaque organisme fait sa propre vérification :\n• la commune, pour l'aide à la maison, l'aménagement du logement ou le transport ;\n• le CIZ, pour les soins lourds de longue durée ;\n• l'UWV, pour le travail.\n\n🇱🇺 Luxembourg : pour la vie de tous les jours, on peut demander une carte d'invalidité gratuite (place assise garantie, passage prioritaire). Un médecin de contrôle fait des tests et fixe un pourcentage de handicap. Pour le travail, il faut faire une autre demande à l'ADEM (l'agence pour l'emploi)."],en:["In Belgium, getting your disability officially recognised is quick and easy.","🇧🇪 Belgium: you must fill in a file, ask your doctor to send your medical information, and often attend one or more meetings with another approved doctor. Then you wait: in Antwerp or Brussels, 8 out of 10 files take 10 to 11 months.\n\n🇳🇱 Netherlands: there is no single recognition of disability. You ask for help depending on your need, and each organisation does its own check:\n• your town, for help at home, home adaptations or transport;\n• CIZ, for heavy long-term care;\n• UWV, for work.\n\n🇱🇺 Luxembourg: for daily life, you can ask for a free disability card (a guaranteed seat, priority access). A control doctor does some tests and sets a disability percentage. For work, you make another request to ADEM (the employment agency)."],nl:["In België laat je je beperking snel en makkelijk erkennen.","🇧🇪 België: je vult een dossier in, je arts stuurt je medische gegevens door en vaak heb je een of meer gesprekken met een andere erkende arts. Daarna moet je wachten: in Antwerpen of Brussel krijgen 8 op de 10 dossiers een antwoord binnen 10 tot 11 maanden.\n\n🇳🇱 Nederland: er is niet één erkenning van een beperking. Je vraagt hulp aan voor wat je nodig hebt, en elke organisatie doet haar eigen controle:\n• de gemeente, voor hulp thuis, aanpassingen in huis of vervoer;\n• het CIZ, voor zware zorg die lang duurt;\n• het UWV, voor werk.\n\n🇱🇺 Luxemburg: voor het dagelijks leven kun je een gratis invaliditeitskaart aanvragen (een zitplaats, voorrang). Een controlearts doet testen en bepaalt een percentage. Voor werk doe je een andere aanvraag bij ADEM (de dienst voor werk)."]},
+{a:true,i:'life',s:['who'],fr:["Presque tout le monde aura un handicap au cours de sa vie.","Pour un temps court ou pour toujours."],en:["Almost everyone will have a disability at some point in their life.","For a short time or for good."],nl:["Bijna iedereen krijgt in zijn leven te maken met een beperking.","Voor een korte tijd of voor altijd."]},
+{a:false,i:'age',s:['cons'],fr:["La plupart des gens ont leur handicap depuis la naissance.","Le handicap augmente avec l'âge : il touche 6 % des 16-19 ans et 47 % des plus de 65 ans."],en:["Most people have had their disability since birth.","Disability increases with age: it affects 6% of people aged 16–19 and 47% of people over 65."],nl:["De meeste mensen hebben hun beperking al sinds hun geboorte.","Hoe ouder je wordt, hoe vaker een beperking voorkomt: 6% van de 16- tot 19-jarigen en 47% van de 65-plussers."]},
+{a:true,i:'eu',s:['cons'],fr:["En Europe, 1 adulte sur 4 a un handicap.","Cela fait environ 90 millions de personnes."],en:["In Europe, 1 adult in 4 has a disability.","That is about 90 million people."],nl:["In Europa heeft 1 op de 4 volwassenen een beperking.","Dat zijn ongeveer 90 miljoen mensen."]},
+{a:false,i:'job',s:['ec'],fr:["En Europe, les personnes handicapées trouvent un travail aussi facilement que les autres.","Seulement la moitié des personnes handicapées en âge de travailler ont un emploi."],en:["In Europe, people with disabilities find a job as easily as others.","Only half of people with disabilities of working age have a job."],nl:["In Europa vinden mensen met een beperking even makkelijk werk als anderen.","Maar slechts de helft van de mensen met een beperking die kunnen werken, heeft een baan."]},
+{a:false,i:'sun',s:['hds','luxair','cfl','schiphol','iris','bru'],fr:["Le cordon vert à tournesols donne un accès prioritaire, comme un coupe-file.","Le cordon « Tournesol » (Hidden Disabilities Sunflower) permet de montrer discrètement qu'on a un handicap invisible et qu'on peut avoir besoin d'aide, de patience ou de plus de temps. Il ne donne pas de priorité : il aide à être reconnu et compris. On le porte seulement si on le souhaite. Au Luxembourg, lux-Airport le donne gratuitement au Terminal A, et les CFL le proposent dans les gares de Luxembourg-Ville et Belval-Université. Aux Pays-Bas, à Schiphol, il permet de passer les contrôles à son rythme. En Belgique, on peut demander le cordon gratuitement à Brussels Airport. À Bruxelles, Iriscare, un organisme public, explique aussi ce symbole au grand public."],en:["The green sunflower lanyard gives you priority access, like a fast track.","The Hidden Disabilities Sunflower lanyard is a discreet way to show that you have an invisible disability and may need help, patience or more time. It does not give priority: it helps people recognise and understand you. You wear it only if you want to. In Luxembourg, lux-Airport gives it for free at Terminal A, and CFL offers it in Luxembourg-Ville and Belval-Université stations. In the Netherlands, at Schiphol, it lets you go through checks at your own pace. In Belgium, you can ask for the lanyard for free at Brussels Airport. In Brussels, Iriscare, a public organisation, also explains this symbol to the public."],nl:["Het groene koord met zonnebloemen geeft voorrang, zoals een fast lane.","Met het zonnebloemkoord (Hidden Disabilities Sunflower) laat je op een discrete manier zien dat je een onzichtbare beperking hebt en misschien hulp, geduld of meer tijd nodig hebt. Het geeft geen voorrang: het helpt mensen om je te herkennen en te begrijpen. Je draagt het alleen als je dat wilt. In Luxemburg krijg je het gratis bij lux-Airport (Terminal A) en in de stations Luxembourg-Ville en Belval-Université van de CFL. In Nederland kun je op Schiphol in je eigen tempo door de controles. In België kun je het koord gratis vragen op Brussels Airport. In Brussel legt Iriscare, een openbare instelling, dit symbool ook uit aan het grote publiek."]},
+{a:false,i:'silent',s:['tool'],fr:["Si personne n'a parlé de son handicap, notre équipe n'est pas concernée.","Ce n'est pas parce que personne n'en parle qu'il n'y a pas de handicap. Beaucoup de handicaps ne se voient pas, et chacun choisit d'en parler ou non."],en:["If nobody has disclosed a disability, we are not concerned.","No disclosure does not mean no disability. Many disabilities cannot be seen, and everyone chooses whether to talk about it."],nl:["Als niemand iets over een beperking heeft verteld, gaat het ons team niet aan.","Dat niemand erover praat, betekent niet dat er geen beperking is. Veel beperkingen zie je niet, en iedereen kiest zelf of hij erover praat."]},
+{a:false,i:'equity',s:['tool'],fr:["Être inclusif, c'est traiter tout le monde exactement pareil.","Traiter tout le monde pareil, c'est donner la même chose à chacun. Mais nous n'avons pas tous les mêmes besoins. Être inclusif, c'est donner à chaque personne ce dont elle a besoin pour avoir les mêmes chances. Par exemple : des horaires plus souples, un endroit calme pour se concentrer, des pauses en plus ou un écran adapté. Le but n'est pas de donner un avantage, mais d'enlever un obstacle."],en:["Inclusion means treating everyone exactly the same.","Treating everyone the same means giving everyone the same thing. But we don't all have the same needs. Inclusion means giving each person what they need to have the same chances. For example: more flexible hours, a quiet place to focus, extra breaks or an adapted screen. The goal is not to give an advantage, but to remove a barrier."],nl:["Inclusief zijn betekent iedereen precies hetzelfde behandelen.","Iedereen hetzelfde behandelen betekent iedereen hetzelfde geven. Maar we hebben niet allemaal dezelfde behoeften. Inclusief zijn betekent iedereen geven wat hij nodig heeft om dezelfde kansen te hebben. Bijvoorbeeld: flexibelere uren, een rustige plek om te focussen, extra pauzes of een aangepast scherm. Het doel is niet om een voordeel te geven, maar om een drempel weg te halen."]}];
+let L='fr',k=0,pts=0,lastOk=false;
+function setLang(l){L=l;document.documentElement.lang=l;bfr.classList.toggle('on',l=='fr');ben.classList.toggle('on',l=='en');bnl.classList.toggle('on',l=='nl');
+ document.querySelectorAll('[data-t]').forEach(e=>e.innerHTML=UI[l][e.dataset.t]);
+ if(sGame.classList.contains('on'))show();if(sAns.classList.contains('on'))ans(lastOk);}
+function go(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));document.getElementById(id).classList.add('on');window.scrollTo(0,0)}
+function start(){k=0;pts=0;go('sGame');show()}
+function show(){const q=Q[k];num.textContent=UI[L].q+' '+(k+1)+' / '+Q.length;ill.innerHTML=IL[q.i];stmt.textContent='« '+q[L][0]+' »';bar.style.width=(k/Q.length*100)+'%';card.style.transform='';}
+function choose(v){const ok=v===Q[k].a;if(ok)pts++;lastOk=ok;go('sAns');ans(ok)}
+function ans(ok){const q=Q[k];verdict.textContent=ok?UI[L].ok:UI[L].ko;verdict.className='verdict '+(ok?'ok':'ko');
+ tag.textContent=q.a?UI[L].real:UI[L].myth;tag.style.background=q.a?'var(--real)':'var(--myth)';
+ aStmt.textContent='« '+q[L][0]+' »';aExp.innerHTML=q[L][1].replace(/\n/g,'<br>');
+ aSrc.innerHTML=q.s.map(x=>`<a href="${S[x].u}" target="_blank" rel="noopener">${S[x].n}</a>`).join('');
+ nextBtn.textContent=k==Q.length-1?UI[L].last:UI[L].next}
+function next(){k++;if(k>=Q.length){score.textContent=pts+' / '+Q.length;go('sEnd')}else{go('sGame');show()}}
+let sx=0,dx=0,dr=false;
+card.addEventListener('pointerdown',e=>{dr=true;sx=e.clientX;dx=0;card.classList.add('drag');card.setPointerCapture(e.pointerId)});
+card.addEventListener('pointermove',e=>{if(!dr)return;dx=e.clientX-sx;card.style.transform=`translateX(${dx}px) rotate(${dx/20}deg)`;zMyth.classList.toggle('hover',dx<-60);zReal.classList.toggle('hover',dx>60)});
+card.addEventListener('pointerup',()=>{if(!dr)return;dr=false;card.classList.remove('drag');zMyth.classList.remove('hover');zReal.classList.remove('hover');
+ if(dx<-90)choose(false);else if(dx>90)choose(true);else{card.classList.add('back');card.style.transform='';setTimeout(()=>card.classList.remove('back'),300)}});
+document.addEventListener('keydown',e=>{if(!sGame.classList.contains('on'))return;if(e.key=='ArrowLeft')choose(false);if(e.key=='ArrowRight')choose(true)});
+setLang('fr');
+</script>
+</body>
+</html>
